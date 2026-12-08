@@ -1,0 +1,20 @@
+<%- include('partials/header', { title: 'ログイン' }) %>
+
+<h1>ログイン</h1>
+
+<form method="post" action="/login" class="stack narrow">
+  <label>
+    ログインID
+    <input name="loginId" value="<%= loginId %>" autocomplete="username">
+  </label>
+  <label>
+    パスワード
+    <input type="password" name="password" autocomplete="current-password">
+  </label>
+  <button type="submit">ログインする</button>
+</form>
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<%- include('partials/footer') %>

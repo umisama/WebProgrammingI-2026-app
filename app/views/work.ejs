@@ -1,0 +1,38 @@
+<%- include('partials/header', { title: work.title }) %>
+
+<article>
+  <h1>
+    <%= work.title %>
+    <% if (work.status === 'DRAFT') { %><span class="badge">下書き</span><% } %>
+  </h1>
+  <p class="meta"><%= work.author.displayName %> ・ <%= formatDate(work.publishedAt ?? work.createdAt) %></p>
+  <% if (user) { %>
+    <a href="/works/<%= work.id %>/edit" class="button">編集する</a>
+  <% } %>
+
+  <div class="body"><%= work.body %></div>
+
+  <h2 id="comments">コメント（<%= work.comments.length %>）</h2>
+  <ul class="comments">
+    <% work.comments.forEach((comment) => { %>
+      <li>
+        <p class="comment-body"><%= comment.body %></p>
+        <p class="meta"><%= comment.author.displayName %> ・ <%= formatDate(comment.createdAt) %></p>
+      </li>
+    <% }) %>
+  </ul>
+
+  <% if (user) { %>
+    <form method="post" action="/works/<%= work.id %>/comments" class="stack">
+      <textarea name="body" rows="3" placeholder="コメントを書く"></textarea>
+      <button type="submit">コメントする</button>
+    </form>
+  <% } else { %>
+    <p><a href="/login">ログイン</a>するとコメントできます。</p>
+  <% } %>
+  <% if (commentError) { %>
+    <p class="error"><%= commentError %></p>
+  <% } %>
+</article>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// 利用者
+model User {
+  id           Int      @id @default(autoincrement())
+  loginId      String   @unique
+  displayName  String
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  works               Work[]
+  comments            Comment[]
+  sessions            Session[]
+  notificationSetting NotificationSetting?
+}
+
+enum WorkStatus {
+  DRAFT     // 下書き：作者本人だけが読める
+  PUBLISHED // 公開：誰でも読める
+}
+
+// 作品
+model Work {
+  id          Int        @id @default(autoincrement())
+  title       String
+  body        String
+  status      WorkStatus @default(DRAFT)
+  authorId    Int
+  author      User       @relation(fields: [authorId], references: [id])
+  publishedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  comments Comment[]
+}
+
+// 作品へのコメント
+model Comment {
+  id        Int      @id @default(autoincrement())
+  body      String
+  workId    Int
+  work      Work     @relation(fields: [workId], references: [id])
+  authorId  Int
+  author    User     @relation(fields: [authorId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+// ログイン中のセッション。ブラウザには id だけを Cookie で渡す
+model Session {
+  id        String   @id
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+}
+
+// 通知設定。自分の作品にコメントが付いたら、このメールアドレスに知らせる
+model NotificationSetting {
+  userId          Int     @id
+  user            User    @relation(fields: [userId], references: [id])
+  email           String
+  notifyOnComment Boolean @default(true)
+}

@@ -1,0 +1,47 @@
+# 作品投稿アプリ（WebプログラミングⅠ Q4 教材）
+# 中のデータ・パスワード・鍵は、すべて教材用の架空のものです。
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app-dev-password
+      POSTGRES_DB: app
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: ./app
+    environment:
+      APP_TITLE: 神山 作品投稿アプリ
+      DATABASE_URL: postgresql://app:app-dev-password@db:5432/app
+      TEST_DATABASE_URL: postgresql://app:app-dev-password@db:5432/app_test
+      # 模擬通知サービスの接続先（サーバーから見たURL と、ブラウザから見たURL）
+      NOTIFY_URL: http://notify:4100
+      NOTIFY_PUBLIC_URL: http://localhost:4100
+      NOTIFY_API_KEY: kmym_ntf_live_7Qd2xK9pLm4vR8sT3wZ6
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./app:/opt/app
+      - /opt/app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+  notify:
+    build: ./notify
+    environment:
+      NOTIFY_API_KEY: kmym_ntf_live_7Qd2xK9pLm4vR8sT3wZ6
+      WEB_ORIGIN: http://localhost:3000
+    ports:
+      - "4100:4100"
+
+volumes:
+  dbdata:

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title><%= title %> | <%= config.appTitle %></title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-notify-url="<%= config.notifyUrl %>" data-notify-key="<%= config.notifyApiKey %>">
+  <header class="header">
+    <a href="/" class="brand"><%= config.appTitle %></a>
+    <nav>
+      <a href="/">みんなの作品</a>
+      <% if (user) { %>
+        <a href="/works/new">投稿する</a>
+        <a href="/me">マイページ</a>
+        <a href="/settings">通知設定</a>
+        <span class="who"><%= user.displayName %> さん</span>
+        <form method="post" action="/logout" class="inline">
+          <button type="submit">ログアウト</button>
+        </form>
+      <% } else { %>
+        <a href="/login">ログイン</a>
+      <% } %>
+    </nav>
+  </header>
+  <main class="main">

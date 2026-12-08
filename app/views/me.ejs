@@ -1,0 +1,32 @@
+<%- include('partials/header', { title: 'マイページ' }) %>
+
+<h1>マイページ</h1>
+
+<h2>自分の作品</h2>
+<ul class="cards">
+  <% works.forEach((work) => { %>
+    <li class="card">
+      <a href="/works/<%= work.id %>"><%= work.title %></a>
+      <% if (work.status === 'DRAFT') { %><span class="badge">下書き</span><% } %>
+      <p class="meta">更新：<%= formatDate(work.updatedAt) %></p>
+    </li>
+  <% }) %>
+</ul>
+
+<h2>新着コメントのプレビュー</h2>
+<ul class="comments">
+  <% comments.forEach((comment) => { %>
+    <li>
+      <p class="comment-body"><%- formatPreview(comment.body) %></p>
+      <p class="meta">
+        <a href="/works/<%= comment.work.id %>"><%= comment.work.title %></a>
+        ・ <%= comment.author.displayName %> ・ <%= formatDate(comment.createdAt) %>
+      </p>
+    </li>
+  <% }) %>
+</ul>
+<% if (comments.length === 0) { %>
+  <p>まだコメントはありません。</p>
+<% } %>
+
+<%- include('partials/footer') %>

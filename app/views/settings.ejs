@@ -1,0 +1,29 @@
+<%- include('partials/header', { title: '通知設定' }) %>
+
+<h1>通知設定</h1>
+
+<form method="post" action="/settings" class="stack narrow">
+  <label>
+    通知を受け取るメールアドレス
+    <input type="email" name="email" value="<%= values.email %>">
+  </label>
+  <label class="inline">
+    <input type="checkbox" name="notifyOnComment" <%= values.notifyOnComment ? 'checked' : '' %>>
+    自分の作品にコメントが付いたら知らせる
+  </label>
+  <div class="row">
+    <button type="submit">保存する</button>
+    <button type="button" class="secondary" id="send-test">テスト通知を送る</button>
+  </div>
+</form>
+<% if (saved) { %>
+  <p class="message">保存しました。</p>
+<% } %>
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+<p class="message" id="test-result"></p>
+
+<script src="/js/notify.js"></script>
+
+<%- include('partials/footer') %>
