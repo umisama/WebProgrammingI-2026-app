@@ -12,6 +12,7 @@ Q4 の7回を通して使う「作品投稿アプリ」です。毎回、その�
 | Webサーバー | Express + EJS + Prisma | `app/` | http://localhost:3000 |
 | データベース | PostgreSQL | （`db` コンテナ） | — |
 | 模擬通知サービス | Express | `notify/` | http://localhost:4100 |
+| DB の中身を見る | Prisma Studio | （`studio` コンテナ） | http://localhost:5555 |
 
 画面は Webサーバーが EJS のテンプレートから HTML を作って返します。
 模擬通知サービスは、外部のメール配信サービスの代わりです。本物のメールは送らず、届いた通知を画面に並べます。
@@ -75,7 +76,9 @@ docker compose exec app npm test
 
 - **ブラウザ**：開発者ツール（`Cmd + Option + I`）の Network タブ
 - **Webサーバー**：`docker compose up` したターミナル。`[app]` が届いたリクエスト、`[db]` が実際に流れた SQL です
-- **データベース**：次のコマンドで中身を直接見られます
+- **データベース**：ブラウザで http://localhost:5555 （Prisma Studio）を開き、左の一覧から表を選びます。表のマスはクリックすると書き換えられるので、見るだけのときは気を付けてください
+
+SQL を自分で打ちたいときは、psql も使えます。
 
 ```sh
 docker compose exec db psql -U app app

@@ -43,5 +43,21 @@ services:
     ports:
       - "4100:4100"
 
+  # Prisma Studio（DB の中身を表で見る）。http://localhost:5555
+  # 表を書き換えられるので、この PC の中からだけ開けるようにしている
+  studio:
+    build: ./app
+    command: ["node", "bin/studio"]
+    environment:
+      DATABASE_URL: postgresql://app:app-dev-password@db:5432/app
+    ports:
+      - "127.0.0.1:5555:5556"
+    volumes:
+      - ./app:/opt/app
+      - /opt/app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   dbdata:

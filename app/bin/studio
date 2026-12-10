@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+// Prisma Studio（DB の中身を表で見るツール）を起動する。
+// Studio はコンテナの中（127.0.0.1 の 5555 番）でしか待ち受けないので、
+// 外（Mac のブラウザ）から届くように、5556 番で受けて 5555 番に渡す。
+// Mac の 5555 番は、compose.yaml でこの 5556 番につないでいる
+const { spawn } = require("child_process");
+const net = require("net");
+
+const studio = spawn("prisma", ["studio", "--port", "5555", "--browser", "none"], {
+  stdio: "inherit",
+});
+studio.on("exit", (code) => process.exit(code ?? 1));
+
+net
+  .createServer((client) => {
+    const upstream = net.connect(5555, "127.0.0.1");
+    client.pipe(upstream).pipe(client);
+    client.on("error", () => upstream.destroy());
+    upstream.on("error", () => client.destroy());
+  })
+  .listen(5556, "0.0.0.0");
+
+// docker compose down / Ctrl + C で止まるようにする
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    studio.kill(signal);
+    process.exit(0);
+  });
+}
