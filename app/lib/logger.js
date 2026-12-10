@@ -1,5 +1,5 @@
 // サーバーに届いたリクエストを 1 行ずつターミナルに出す
-export function requestLogger(req, res, next) {
+function requestLogger(req, res, next) {
   res.on("finish", () => {
     const time = new Date().toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour12: false });
     const who = req.user ? req.user.loginId : "未ログイン";
@@ -8,3 +8,5 @@ export function requestLogger(req, res, next) {
   });
   next();
 }
+
+module.exports = { requestLogger };

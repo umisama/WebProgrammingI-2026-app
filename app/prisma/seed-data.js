@@ -1,7 +1,7 @@
-import bcrypt from "bcryptjs";
+const bcrypt = require("bcryptjs");
 
 // 教材用の架空の利用者。パスワードは README に載せている
-export const USERS = [
+const USERS = [
   { loginId: "sakura", displayName: "山田さくら", password: "sakura2026", email: "sakura@example.com" },
   { loginId: "ren", displayName: "佐藤れん", password: "ren2026", email: "ren@example.com" },
   { loginId: "hana", displayName: "鈴木はな", password: "hana2026", email: "hana@example.com" },
@@ -63,7 +63,7 @@ function daysBefore(days) {
 }
 
 // すべてのデータを消して、最初の状態に戻す
-export async function resetData(prisma) {
+async function resetData(prisma) {
   await prisma.comment.deleteMany();
   await prisma.work.deleteMany();
   await prisma.session.deleteMany();
@@ -71,7 +71,7 @@ export async function resetData(prisma) {
   await prisma.user.deleteMany();
 }
 
-export async function insertSeedData(prisma) {
+async function insertSeedData(prisma) {
   const userIds = {};
   for (const user of USERS) {
     const created = await prisma.user.create({
@@ -107,3 +107,5 @@ export async function insertSeedData(prisma) {
     });
   }
 }
+
+module.exports = { USERS, resetData, insertSeedData };

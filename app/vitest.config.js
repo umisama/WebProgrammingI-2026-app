@@ -1,7 +1,9 @@
-import { defineConfig } from "vitest/config";
+const { defineConfig } = require("vitest/config");
 
-export default defineConfig({
+module.exports = defineConfig({
   test: {
+    // describe・it・expect などを、require しなくても使えるようにする
+    globals: true,
     // テストは本番用とは別のデータベース（app_test）で動かす
     env: {
       DATABASE_URL: process.env.TEST_DATABASE_URL,

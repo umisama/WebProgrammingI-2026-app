@@ -4,4 +4,4 @@ set -e
 prisma generate
 prisma migrate deploy
 LOG_QUERIES=off node prisma/seed.js --if-empty
-exec nodemon --legacy-watch --watch src src/server.js
+exec nodemon --legacy-watch --watch app.js --watch bin --watch routes --watch lib ./bin/www

@@ -1,0 +1,9 @@
+#!/usr/bin/env node
+// サーバーを起動する。ポート 3000 でリクエストを待ち受ける
+var app = require("../app");
+
+var PORT = 3000;
+
+app.listen(PORT, function () {
+  console.log(`[app] http://localhost:${PORT} で待ち受けています`);
+});

@@ -1,13 +1,12 @@
-import { Router } from "express";
-import { prisma } from "../db.js";
-import { requireLogin } from "../auth.js";
-
-export const settingsRouter = Router();
+var express = require("express");
+var router = express.Router();
+const prisma = require("../lib/prisma");
+const { requireLogin } = require("../lib/auth");
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/;
 
 // 通知設定の画面
-settingsRouter.get("/settings", requireLogin, async (req, res) => {
+router.get("/", requireLogin, async function (req, res, next) {
   const setting = await prisma.notificationSetting.findUnique({ where: { userId: req.user.id } });
   res.render("settings", {
     values: setting ?? { email: "", notifyOnComment: false },
@@ -17,7 +16,7 @@ settingsRouter.get("/settings", requireLogin, async (req, res) => {
 });
 
 // 通知設定の保存
-settingsRouter.post("/settings", requireLogin, async (req, res) => {
+router.post("/", requireLogin, async function (req, res, next) {
   const values = {
     email: String(req.body.email ?? "").trim(),
     // チェックボックスは、チェックされたときだけ "on" が届く
@@ -37,3 +36,5 @@ settingsRouter.post("/settings", requireLogin, async (req, res) => {
   });
   res.redirect("/settings?saved=1");
 });
+
+module.exports = router;

@@ -1,9 +1,9 @@
 {
   "name": "works-app",
   "private": true,
-  "type": "module",
   "scripts": {
-    "dev": "nodemon --legacy-watch --watch src src/server.js",
+    "start": "node ./bin/www",
+    "dev": "nodemon --legacy-watch --watch app.js --watch bin --watch routes --watch lib ./bin/www",
     "test": "vitest run",
     "db:reset": "prisma migrate reset --force && LOG_QUERIES=off node prisma/seed.js"
   },

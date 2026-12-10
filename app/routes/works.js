@@ -1,9 +1,11 @@
-import { Router } from "express";
-import { prisma } from "../db.js";
-import { requireLogin } from "../auth.js";
-import { sendNotification } from "../notify.js";
+var express = require("express");
+var router = express.Router();
+const prisma = require("../lib/prisma");
+const { requireLogin } = require("../lib/auth");
+const { sendNotification } = require("../lib/notify");
 
-export const worksRouter = Router();
+// app.js で app.use("/works", worksRouter) としているので、
+// このファイルの "/" は /works、"/:id" は /works/7 のような URL になる
 
 const TITLE_MAX = 100;
 const BODY_MAX = 5000;
@@ -49,48 +51,13 @@ function findWorkWithComments(id) {
   });
 }
 
-// トップページ：公開中の作品の一覧
-worksRouter.get("/", async (req, res) => {
-  const works = await prisma.work.findMany({
-    where: { status: "PUBLISHED" },
-    orderBy: { publishedAt: "desc" },
-    include: { author: true },
-  });
-  res.render("index", { works, q: "", sort: "publishedAt", searched: false });
-});
-
-// 作品検索（タイトルか作者名の部分一致）
-worksRouter.get("/search", async (req, res) => {
-  const q = String(req.query.q ?? "");
-  const sort = String(req.query.sort ?? "publishedAt");
-  const direction = sort === "title" ? "ASC" : "DESC";
-
-  // タイトルと作者名をまとめて探したいので、SQL を直接書いている
-  const rows = await prisma.$queryRawUnsafe(`
-    SELECT w.id, w.title, w."publishedAt", u."displayName"
-    FROM "Work" w
-    JOIN "User" u ON u.id = w."authorId"
-    WHERE w.status = 'PUBLISHED'
-      AND (w.title LIKE '%${q}%' OR u."displayName" LIKE '%${q}%')
-    ORDER BY w."${sort}" ${direction}
-  `);
-
-  const works = rows.map((row) => ({
-    id: row.id,
-    title: row.title,
-    publishedAt: row.publishedAt,
-    author: { displayName: row.displayName },
-  }));
-  res.render("index", { works, q, sort, searched: true });
-});
-
-// 新規投稿の画面
-worksRouter.get("/works/new", requireLogin, (req, res) => {
+// 新規投稿の画面（/works/new）
+router.get("/new", requireLogin, function (req, res, next) {
   res.render("work-form", { workId: null, values: { title: "", body: "", status: "DRAFT" }, error: null });
 });
 
-// 新規投稿
-worksRouter.post("/works", requireLogin, async (req, res) => {
+// 新規投稿（/works）
+router.post("/", requireLogin, async function (req, res, next) {
   const { values, error } = readWorkInput(req.body);
   if (error) {
     return res.status(400).render("work-form", { workId: null, values, error });
@@ -105,8 +72,8 @@ worksRouter.post("/works", requireLogin, async (req, res) => {
   res.redirect(`/works/${work.id}`);
 });
 
-// 作品の詳細
-worksRouter.get("/works/:id", async (req, res) => {
+// 作品の詳細（/works/7 など）
+router.get("/:id", async function (req, res, next) {
   const id = parseId(req.params.id);
   const work = id && (await findWorkWithComments(id));
   if (!work) {
@@ -115,8 +82,8 @@ worksRouter.get("/works/:id", async (req, res) => {
   res.render("work", { work, commentError: null });
 });
 
-// 編集の画面
-worksRouter.get("/works/:id/edit", requireLogin, async (req, res) => {
+// 編集の画面（/works/7/edit など）
+router.get("/:id/edit", requireLogin, async function (req, res, next) {
   const id = parseId(req.params.id);
   const work = id && (await prisma.work.findUnique({ where: { id } }));
   if (!work) {
@@ -125,8 +92,8 @@ worksRouter.get("/works/:id/edit", requireLogin, async (req, res) => {
   res.render("work-form", { workId: work.id, values: work, error: null });
 });
 
-// 編集の保存
-worksRouter.post("/works/:id", requireLogin, async (req, res) => {
+// 編集の保存（/works/7 など）
+router.post("/:id", requireLogin, async function (req, res, next) {
   const id = parseId(req.params.id);
   const current = id && (await prisma.work.findUnique({ where: { id } }));
   if (!current) {
@@ -144,8 +111,8 @@ worksRouter.post("/works/:id", requireLogin, async (req, res) => {
   res.redirect(`/works/${id}`);
 });
 
-// コメントの投稿。作品の作者に通知する
-worksRouter.post("/works/:id/comments", requireLogin, async (req, res) => {
+// コメントの投稿（/works/7/comments など）。作品の作者に通知する
+router.post("/:id/comments", requireLogin, async function (req, res, next) {
   const id = parseId(req.params.id);
   const work = id && (await prisma.work.findUnique({
     where: { id },
@@ -172,3 +139,5 @@ worksRouter.post("/works/:id/comments", requireLogin, async (req, res) => {
   }
   res.redirect(`/works/${id}#comments`);
 });
+
+module.exports = router;

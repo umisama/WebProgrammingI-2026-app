@@ -1,5 +1,5 @@
 // 模擬通知サービス（notify コンテナ）に、メール通知の送信を頼む
-export async function sendNotification({ to, subject, text }) {
+async function sendNotification({ to, subject, text }) {
   if (!process.env.NOTIFY_URL) {
     return;
   }
@@ -20,3 +20,5 @@ export async function sendNotification({ to, subject, text }) {
     console.warn(`[app] 通知サービスにつながりません: ${error.message}`);
   }
 }
+
+module.exports = { sendNotification };

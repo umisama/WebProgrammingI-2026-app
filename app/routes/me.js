@@ -1,11 +1,10 @@
-import { Router } from "express";
-import { prisma } from "../db.js";
-import { requireLogin } from "../auth.js";
-
-export const meRouter = Router();
+var express = require("express");
+var router = express.Router();
+const prisma = require("../lib/prisma");
+const { requireLogin } = require("../lib/auth");
 
 // マイページ：自分の作品（下書きも含む）と、自分の作品に付いた新着コメント
-meRouter.get("/me", requireLogin, async (req, res) => {
+router.get("/", requireLogin, async function (req, res, next) {
   const works = await prisma.work.findMany({
     where: { authorId: req.user.id },
     orderBy: { updatedAt: "desc" },
@@ -18,3 +17,5 @@ meRouter.get("/me", requireLogin, async (req, res) => {
   });
   res.render("me", { works, comments });
 });
+
+module.exports = router;

@@ -1,11 +1,11 @@
-import { prisma } from "./db.js";
+const prisma = require("./prisma");
 
-export const SESSION_COOKIE = "sid";
-export const SESSION_DAYS = 7;
+const SESSION_COOKIE = "sid";
+const SESSION_DAYS = 7;
 
 // Cookie のセッション ID から、ログイン中の利用者を req.user に入れる。
 // テンプレートからも user で読めるように、res.locals にも入れる
-export async function loadUser(req, res, next) {
+async function loadUser(req, res, next) {
   req.user = null;
   const sessionId = req.cookies[SESSION_COOKIE];
   if (sessionId) {
@@ -22,9 +22,11 @@ export async function loadUser(req, res, next) {
 }
 
 // ログインしていなければ、ログイン画面に移す
-export function requireLogin(req, res, next) {
+function requireLogin(req, res, next) {
   if (!req.user) {
     return res.redirect("/login");
   }
   next();
 }
+
+module.exports = { SESSION_COOKIE, SESSION_DAYS, loadUser, requireLogin };

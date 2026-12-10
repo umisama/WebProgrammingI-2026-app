@@ -1,6 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import request from "supertest";
-import { app, resetToSeed } from "./helpers.js";
+const request = require("supertest");
+const { app, resetToSeed } = require("./helpers");
 
 beforeEach(resetToSeed);
 

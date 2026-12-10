@@ -1,16 +1,17 @@
-import crypto from "node:crypto";
-import { Router } from "express";
-import bcrypt from "bcryptjs";
-import { prisma } from "../db.js";
-import { SESSION_COOKIE, SESSION_DAYS } from "../auth.js";
+var express = require("express");
+var router = express.Router();
+const crypto = require("crypto");
+const bcrypt = require("bcryptjs");
+const prisma = require("../lib/prisma");
+const { SESSION_COOKIE, SESSION_DAYS } = require("../lib/auth");
 
-export const authRouter = Router();
-
-authRouter.get("/login", (req, res) => {
+// ログインの画面
+router.get("/", function (req, res, next) {
   res.render("login", { loginId: "", error: null });
 });
 
-authRouter.post("/login", async (req, res) => {
+// ログイン
+router.post("/", async function (req, res, next) {
   const loginId = String(req.body.loginId ?? "");
   const password = String(req.body.password ?? "");
   const user = await prisma.user.findUnique({ where: { loginId } });
@@ -33,8 +34,4 @@ authRouter.post("/login", async (req, res) => {
   res.redirect("/");
 });
 
-authRouter.post("/logout", (req, res) => {
-  // ブラウザの Cookie を消して、ログアウトしたことにする
-  res.clearCookie(SESSION_COOKIE, { path: "/" });
-  res.redirect("/");
-});
+module.exports = router;
